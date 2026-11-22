@@ -895,5 +895,40 @@
             "keepReading": "Continuer la lecture",
             "read": "Lire"
         }
+    },
+    "wealthPerspective": {
+        "hero": {
+        "header": {
+            "logoAlt": "Rocheli Real Properties",
+            "homeLabel": "Rocheli Real Properties — accueil",
+            "languageLabel": "Changer de langue",
+            "themeLabel": "Changer de thème",
+            "joinFree": "Rejoindre"
+        },
+        "imageAlt": "Vue aérienne de terrains verdoyants disponibles à l'achat au Cameroun",
+        "badge": "MIND RESET · Session éducative",
+        "titleLine1": "La Perspective",
+        "titleLine2": "de la Richesse :",
+        "titleAccent": "voir l'immobilier autrement.",
+        "subtitle": "Beaucoup de personnes veulent bâtir leur richesse grâce à l'immobilier, mais que comprenons-nous vraiment de cet actif ? Rejoignez MIND RESET pour une session éducative conçue pour élargir votre compréhension de l'immobilier et de la création de richesse.",
+        "ctaPrimary": "Rejoindre sur WhatsApp",
+        "ctaSecondary": "Voir comment achètent les membres",
+        "perks": {
+            "free": "Participation gratuite",
+            "qa": "Questions-réponses en direct",
+            "discussion": "Discussion ouverte"
+        },
+        "countdown": {
+            "label": "Mind Reset · Session en direct",
+            "days": "Jours",
+            "hours": "Heures",
+            "minutes": "Min",
+            "seconds": "Sec",
+            "date": "Jeudi 26 novembre 2026",
+            "time": "19h30 — heure d'Afrique de l'Ouest",
+            "note": "Gratuit · C'est dans le groupe que la discussion a lieu"
+        },
+        "scroll": "Faites défiler pour découvrir ↓"
+        }
     }
 }

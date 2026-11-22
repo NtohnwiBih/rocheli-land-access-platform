@@ -4,6 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
+        {{-- Google Search Console verification (paste your real code) --}}
+        <meta name="google-site-verification" content="YOUR_CODE_HERE">
+
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script>
             (function() {
@@ -30,16 +33,39 @@
             }
         </style>
 
-        <link rel="icon" href="/logo.png" sizes="any">
-        <link rel="icon" href="/logo.png" type="image/svg+xml">
-        <link rel="apple-touch-icon"  href="/logo.png">
+        {{-- Favicons --}}
+        <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+        <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+        <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+        <meta name="theme-color" content="#ffffff">
 
         @fonts
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Rocheli Real Properties') }}</title>
+            <title>Rocheli Real Properties | Properties for Sale & Rent</title>
+            <meta name="description" content="Rocheli Real Properties offers houses, land and apartments for sale and rent. Browse our listings and find your next property with a trusted agency.">
+            <meta name="robots" content="index, follow">
+            <link rel="canonical" href="{{ url()->current() }}">
+
+            <meta property="og:type" content="website">
+            <meta property="og:site_name" content="Rocheli Real Properties">
+            <meta property="og:title" content="Rocheli Real Properties | Properties for Sale & Rent">
+            <meta property="og:description" content="Houses, land and apartments for sale and rent from Rocheli Real Properties.">
+            <meta property="og:url" content="{{ url()->current() }}">
+            <meta property="og:image" content="{{ asset('og-image.jpg') }}">
+
+            <script type="application/ld+json">
+                {
+                    "@@context": "https://schema.org",
+                    "@@type": "WebSite",
+                    "name": "Rocheli Real Properties",
+                    "url": "https://rocheliproperties.com/"
+                }
+            </script>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

@@ -895,5 +895,40 @@
             "keepReading": "Keep reading",
             "read": "Read"
         }
+    },
+    "wealthPerspective": {
+        "hero": {
+        "header": {
+            "logoAlt": "Rocheli Real Properties",
+            "homeLabel": "Rocheli Real Properties — home",
+            "languageLabel": "Change language",
+            "themeLabel": "Toggle theme",
+            "joinFree": "Join free"
+        },
+        "imageAlt": "Aerial view of lush green land available for ownership in Cameroon",
+        "badge": "MIND RESET · Educational session",
+        "titleLine1": "The Wealth",
+        "titleLine2": "Perspective:",
+        "titleAccent": "seeing real estate differently.",
+        "subtitle": "Many people want to build wealth through real estate, but how much do we really understand about this asset? Join MIND RESET for an educational session designed to broaden your understanding of real estate and wealth creation.",
+        "ctaPrimary": "Join on WhatsApp",
+        "ctaSecondary": "See how members buy",
+        "perks": {
+            "free": "Free to attend",
+            "qa": "Live Q&A",
+            "discussion": "Open discussion"
+        },
+        "countdown": {
+            "label": "Mind Reset · Live session",
+            "days": "Days",
+            "hours": "Hours",
+            "minutes": "Mins",
+            "seconds": "Secs",
+            "date": "Thursday, 26 November 2026",
+            "time": "7:30 PM — West Africa Time",
+            "note": "Free · The group is where the discussion happens"
+        },
+        "scroll": "Scroll to discover ↓"
+        }
     }
 }

@@ -43,23 +43,6 @@ interface Props {
 }
 
 export function Footer({ content = {} }: Props) {
-  useEffect(() => {
-    const scriptId = "digitorn-embed-script";
-
-    // Check if script already exists to avoid duplicate injections
-    if (!document.getElementById(scriptId)) {
-      const script = document.createElement("script");
-      script.id = scriptId;
-      script.src = "https://digitorn.ai/embed.js";
-      script.setAttribute(
-        "data-key",
-        "dk_75aa2a0d_2463f33cec3305592194f40b7943ade7953a342d50d3428e"
-      );
-      script.async = true;
-      document.body.appendChild(script);
-    }
-  }, []);
-
   const socials = [
     { Icon: Facebook, href: content.facebookUrl },
     { Icon: Instagram, href: content.instagramUrl },
@@ -88,7 +71,7 @@ export function Footer({ content = {} }: Props) {
                 "A technology-driven real estate company helping thousands of Cameroonians secure verified land and build multi-generational wealth through the Land Access Club."}
             </p>
 
-            <form className="glass rounded-2xl p-2 flex items-center gap-2 max-w-md">
+            {/* <form className="glass rounded-2xl p-2 flex items-center gap-2 max-w-md">
               <input
                 type="email"
                 placeholder="Your email address"
@@ -100,7 +83,7 @@ export function Footer({ content = {} }: Props) {
               >
                 Subscribe <ArrowRight className="h-3.5 w-3.5" />
               </button>
-            </form>
+            </form> */}
 
             <div className="flex gap-2">
               {socials.map(({ Icon, href }, i) => (

@@ -51,6 +51,21 @@ const INTEREST_KEYS = [
 // Maps the app's i18next language code to a full BCP-47 tag Intl understands.
 const LOCALE_TAG: Record<string, string> = { en: "en-US", fr: "fr-FR" };
 
+const MESSAGE_MAX_LENGTH = 1000;
+
+function isValidEmail(email: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+function isValidPhone(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length >= 8 && digits.length <= 15;
+}
+
+function isValidName(name: string) {
+  return /^\p{L}[\p{L}\s'.-]*$/u.test(name.trim());
+}
+
 function formatDayButton(dateStr: string, language: string) {
   const d = new Date(`${dateStr}T00:00:00`);
   const tag = LOCALE_TAG[language] ?? "en-US";
@@ -96,6 +111,27 @@ export default function Contact({ content = {}, availability = [] }: Props) {
   const [loadingAvailability, setLoadingAvailability] = useState(availability.length === 0);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<{ date: string; time: string } | null>(null);
+  const [slotError, setSlotError] = useState<string | null>(null);
+
+  // Updates a form field and clears any validation error attached to it,
+  // so the message disappears as soon as the person starts fixing it.
+  function updateField(key: keyof typeof data, value: string) {
+    setData(key, value);
+    if (stepErrors[key]) {
+      setStepErrors((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
+  }
+
+  // Phone field only accepts digits and the handful of characters people
+  // use to format numbers (+, spaces, parentheses, hyphens) - no letters.
+  function updatePhoneField(value: string) {
+    const sanitized = value.replace(/[^\d+\s().-]/g, "");
+    updateField("phone", sanitized);
+  }
 
   async function refreshAvailability() {
     try {
@@ -133,19 +169,52 @@ export default function Contact({ content = {}, availability = [] }: Props) {
     setSelectedDate(date);
     setData("appointment_date", date);
     setData("appointment_time", "");
+    setSlotError(null);
   }
 
   function selectTime(time: string) {
     if (!selectedDate) return;
     setData("appointment_date", selectedDate);
     setData("appointment_time", time);
+    setSlotError(null);
   }
 
   function goToStep2() {
     const next: Record<string, string> = {};
-    if (!data.name.trim()) next.name = t("contact.form.errors.name", "Please enter your full name");
-    if (!data.phone.trim()) next.phone = t("contact.form.errors.phone", "Enter a reachable phone number");
-    if (!data.interest.trim()) next.interest = t("contact.form.errors.interest", "Select what you need help with");
+    const name = data.name.trim();
+    const phone = data.phone.trim();
+    const email = data.email.trim();
+    const message = data.message.trim();
+
+    if (!name) {
+      next.name = t("contact.form.errors.name", "Please enter your full name");
+    } else if (name.length < 2) {
+      next.name = t("contact.form.errors.nameShort", "That name looks too short");
+    } else if (!isValidName(name)) {
+      next.name = t("contact.form.errors.nameInvalid", "Name can only contain letters, spaces, and hyphens");
+    }
+
+    if (!phone) {
+      next.phone = t("contact.form.errors.phone", "Enter a reachable phone number");
+    } else if (!isValidPhone(phone)) {
+      next.phone = t("contact.form.errors.phoneInvalid", "Enter a valid phone number (at least 8 digits)");
+    }
+
+    if (email && !isValidEmail(email)) {
+      next.email = t("contact.form.errors.emailInvalid", "Enter a valid email address");
+    }
+
+    if (!data.interest.trim()) {
+      next.interest = t("contact.form.errors.interest", "Select what you need help with");
+    }
+
+    if (message.length > MESSAGE_MAX_LENGTH) {
+      next.message = t(
+        "contact.form.errors.messageTooLong",
+        `Message is too long (max ${MESSAGE_MAX_LENGTH} characters)`
+      );
+    }
+
     if (Object.keys(next).length) {
       setStepErrors(next);
       return;
@@ -156,7 +225,10 @@ export default function Contact({ content = {}, availability = [] }: Props) {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!data.appointment_date || !data.appointment_time) return;
+    if (!data.appointment_date || !data.appointment_time) {
+      setSlotError(t("contact.form.errors.slot", "Pick a day and a time before continuing"));
+      return;
+    }
 
     post("/appointment", {
       preserveScroll: true,
@@ -204,7 +276,7 @@ export default function Contact({ content = {}, availability = [] }: Props) {
 
       <section className="py-16">
         <div className="container-x grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <div className="rounded-3xl bg-card border border-border p-8 md:p-10 shadow-card-soft">
               {/* <Stepper step={step} t={t} /> */}
 
@@ -224,15 +296,25 @@ export default function Contact({ content = {}, availability = [] }: Props) {
                       label={t("contact.form.fields.name.label", "Full name")}
                       placeholder={t("contact.form.fields.name.placeholder", "Amina Nkeng")}
                       value={data.name}
-                      onChange={(v) => setData("name", v)}
+                      onChange={(v) => updateField("name", v)}
                       error={stepErrors.name ?? errors.name}
+                      autoComplete="name"
                     />
                     <Field
                       label={t("contact.form.fields.phone.label", "Phone / WhatsApp")}
                       placeholder={t("contact.form.fields.phone.placeholder", "+237 ...")}
                       value={data.phone}
-                      onChange={(v) => setData("phone", v)}
+                      onChange={updatePhoneField}
                       error={stepErrors.phone ?? errors.phone}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      onKeyDown={(e) => {
+                        // Block letter keys outright (backspace, arrows, paste, etc. still work).
+                        if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
+                          e.preventDefault();
+                        }
+                      }}
                     />
                   </div>
 
@@ -240,8 +322,11 @@ export default function Contact({ content = {}, availability = [] }: Props) {
                     label={t("contact.form.fields.email.label", "Email address")}
                     placeholder={t("contact.form.fields.email.placeholder", "you@example.com")}
                     value={data.email}
-                    onChange={(v) => setData("email", v)}
-                    error={errors.email}
+                    onChange={(v) => updateField("email", v)}
+                    error={stepErrors.email ?? errors.email}
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
                   />
 
                   <div>
@@ -250,7 +335,7 @@ export default function Contact({ content = {}, availability = [] }: Props) {
                     </label>
                     <select
                       value={data.interest}
-                      onChange={(e) => setData("interest", e.target.value)}
+                      onChange={(e) => updateField("interest", e.target.value)}
                       className="mt-2 w-full rounded-xl bg-background border border-input px-4 py-3 text-sm outline-none focus:border-primary"
                     >
                       {interestValues.map((label) => (
@@ -267,16 +352,30 @@ export default function Contact({ content = {}, availability = [] }: Props) {
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                      {t("contact.form.fields.message.label", "Message")}
-                    </label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                        {t("contact.form.fields.message.label", "Message")}
+                      </label>
+                      <span
+                        className={`text-[11px] ${
+                          data.message.length > MESSAGE_MAX_LENGTH ? "text-red-600 font-semibold" : "text-muted-foreground"
+                        }`}
+                      >
+                        {data.message.length}/{MESSAGE_MAX_LENGTH}
+                      </span>
+                    </div>
                     <textarea
                       rows={5}
                       placeholder={t("contact.form.fields.message.placeholder", "Tell us about your goals...")}
                       value={data.message}
-                      onChange={(e) => setData("message", e.target.value)}
-                      className="mt-2 w-full rounded-xl bg-background border border-input px-4 py-3 text-sm outline-none focus:border-primary resize-none"
+                      onChange={(e) => updateField("message", e.target.value)}
+                      className={`mt-2 w-full rounded-xl bg-background border px-4 py-3 text-sm outline-none focus:border-primary resize-none ${
+                        stepErrors.message ? "border-red-500" : "border-input"
+                      }`}
                     />
+                    {stepErrors.message && (
+                      <p className="mt-1 text-xs font-semibold text-red-600">{stepErrors.message}</p>
+                    )}
                   </div>
 
                   <Button type="button" onClick={goToStep2} className="w-full sm:w-auto bg-gradient-gold text-navy h-11 rounded-xl font-semibold">
@@ -356,9 +455,9 @@ export default function Contact({ content = {}, availability = [] }: Props) {
                         />
                       )}
 
-                      {(errors.appointment_time || errors.appointment_date) && (
+                      {(slotError || errors.appointment_time || errors.appointment_date) && (
                         <p className="text-xs font-semibold text-red-600">
-                          {errors.appointment_time ?? errors.appointment_date}
+                          {slotError ?? errors.appointment_time ?? errors.appointment_date}
                         </p>
                       )}
                     </>
@@ -556,20 +655,33 @@ function Field({
   value,
   onChange,
   error,
+  type = "text",
+  inputMode,
+  autoComplete,
+  onKeyDown,
 }: {
   label: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
   error?: string;
+  type?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  autoComplete?: string;
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
 }) {
   return (
     <div>
       <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{label}</label>
       <input
+        type={type}
+        inputMode={inputMode}
+        autoComplete={autoComplete}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
+        aria-invalid={!!error}
         className={`mt-2 w-full rounded-xl bg-background border px-4 py-3 text-sm outline-none focus:border-primary ${
           error ? "border-red-500" : "border-input"
         }`}

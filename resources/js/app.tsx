@@ -10,6 +10,7 @@ import SiteLayout from '@/layouts/site-layout';
 import { MemberLayout } from './layouts/member-layout';
 import { AdminLayout } from './layouts/admin-layout';
 import { configureEcho } from '@laravel/echo-react';
+import MarketingLayout from './layouts/marketing-layout';
 
 configureEcho({
     broadcaster: 'reverb',
@@ -40,6 +41,8 @@ createInertiaApp({
         switch (true) {
             case name.startsWith('site/'):
                 return SiteLayout;
+            case name.startsWith('marketing/'):
+                return MarketingLayout;
             case name.startsWith('member/'):
                 return MemberLayout;
             case name.startsWith('admin/'):

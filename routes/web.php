@@ -24,6 +24,9 @@ Route::get('/contact', [AppointmentController::class, 'index'])->name('contact')
 Route::post('/appointment', [AppointmentController::class, 'store'])->name('appoinment.store');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 Route::post('/enquiries', [EnquiryFormController::class, 'store'])->name('enquiries.store');
+Route::get('/wealth-perspective', function () {
+    return Inertia::render('marketing/wealth-perspective');
+})->name('wealth-perspective');
 
 Route::fallback(function () {
     return Inertia::render('errors/not-found');
