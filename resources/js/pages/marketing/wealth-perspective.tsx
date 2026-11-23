@@ -27,6 +27,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Eyebrow, SectionHeader } from "@/components/site/section";
+import { LanguageThemeToggle } from "@/components/language-toggle";
 
 // Served from /public/hero-land.jpg
 const heroImg = "/hero-land.jpg";
@@ -307,39 +308,6 @@ type PageProps = {
   [key: string]: unknown;
 };
 
-function HeaderLanguageToggle({ solid }: { solid: boolean }) {
-  const { i18n, t } = useTranslation();
-  const current = i18n.language?.startsWith("fr") ? "fr" : "en";
-  const next = current === "en" ? "fr" : "en";
-
-  const switchLanguage = () => {
-    // NOTE: use the same cookie name your SetLocaleFromCookie middleware reads.
-    // It keeps the server in sync on the next full request.
-    document.cookie = `locale=${next};path=/;max-age=31536000;SameSite=Lax`;
-    document.documentElement.lang = next;
-    void i18n.changeLanguage(next);
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={switchLanguage}
-      aria-label={t("wealthPerspective.hero.header.languageLabel", {
-        defaultValue: "Change language",
-      })}
-      className={cn(
-        "inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold uppercase transition",
-        solid
-          ? "border border-border bg-background/60 text-foreground hover:bg-muted"
-          : "glass text-white hover:bg-white/15",
-      )}
-    >
-      <Globe2 className="h-3.5 w-3.5" />
-      {current}
-    </button>
-  );
-}
-
 function MinimalHeader() {
   const { props } = usePage<PageProps>();
   const { t } = useTranslation();
@@ -379,7 +347,7 @@ function MinimalHeader() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <HeaderLanguageToggle solid={scrolled} />
+          <LanguageThemeToggle solid={scrolled} showTheme={false} />
 
           <Button
             asChild
