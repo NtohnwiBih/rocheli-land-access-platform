@@ -111,6 +111,7 @@ export function Footer({ content = {} }: Props) {
                 ["Services", "/services"],
                 ["About", "/about"],
                 ["Resources", "/resources"],
+                ["Wealth Perspective", "/wealth-perspective"],
               ].map(([label, href]) => (
                 <li key={href}>
                   <Link href={href} className="text-white/60 hover:text-gold transition">
